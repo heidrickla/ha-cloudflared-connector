@@ -5,18 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cloudflared</title>
 <link rel="icon" href="data:,">
+<link rel="stylesheet" href="airgap-theme/theme.css">
 <link rel="stylesheet" href="style.css">
+<script src="airgap-theme/theme.js"></script>
 </head>
 <body>
-<main>
-  <header class="top">
-    <div><p class="eyebrow">CLOUDFLARE TUNNEL</p><h1>Cloudflared <small id="version"></small></h1></div>
-    <button id="theme" type="button" title="Switch the colour theme">Light</button>
+<div class="wrap">
+  <header class="header">
+    <div class="logo"><div><h1>Cloudflared <small id="version"></small></h1><span>CLOUDFLARE TUNNEL</span></div></div>
+    <div class="spacer"></div>
+    <button type="button" data-theme-toggle>Theme</button>
   </header>
-  <section class="hero" aria-label="Connector status">
+  <section class="hero card" aria-label="Connector status">
     <div class="hero-heading"><span id="state-dot" class="dot" aria-hidden="true"></span><span id="state-word">Connecting</span></div>
-    <p id="headline" class="headline"></p>
-    <p id="freshness" class="freshness"></p>
+    <p id="headline" class="dim"></p>
+    <p id="freshness" class="faint"></p>
   </section>
   <div id="tiles" class="tiles"></div>
   <div id="notices"></div>
@@ -28,8 +31,8 @@
   <section id="tab-overview" class="grid" role="tabpanel"></section>
   <section id="tab-hostnames" class="grid" role="tabpanel" hidden></section>
   <section id="tab-log" class="grid" role="tabpanel" hidden></section>
-  <p id="foot" class="foot small muted"></p>
-</main>
+  <p id="foot" class="foot faint"></p>
+</div>
 <script src="app.js"></script>
 </body>
 </html>

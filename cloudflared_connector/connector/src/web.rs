@@ -19,6 +19,8 @@ pub const ACTION_HEADER: &str = "X-Connector-Action";
 const INDEX: &str = include_str!("../web/index.html");
 const SCRIPT: &str = include_str!("../web/app.js");
 const STYLE: &str = include_str!("../web/style.css");
+const THEME_CSS: &str = include_str!("../web/airgap-theme/theme.css");
+const THEME_JS: &str = include_str!("../web/airgap-theme/theme.js");
 
 pub trait Source: Send + Sync {
     fn status(&self) -> Status;
@@ -89,6 +91,12 @@ pub fn respond(
         (Method::Get, "/" | "/index.html") => Reply::new(200, "text/html; charset=utf-8", INDEX),
         (Method::Get, "/app.js") => Reply::new(200, "text/javascript; charset=utf-8", SCRIPT),
         (Method::Get, "/style.css") => Reply::new(200, "text/css; charset=utf-8", STYLE),
+        (Method::Get, "/airgap-theme/theme.css") => {
+            Reply::new(200, "text/css; charset=utf-8", THEME_CSS)
+        }
+        (Method::Get, "/airgap-theme/theme.js") => {
+            Reply::new(200, "text/javascript; charset=utf-8", THEME_JS)
+        }
         (Method::Get, "/api/status") => Reply::json(200, &source.status()),
         (Method::Post, "/api/restart") if action_header == Some("restart") => {
             match source.restart() {
@@ -97,9 +105,17 @@ pub fn respond(
             }
         }
         (Method::Post, "/api/restart") => Reply::text(403, "missing action header"),
-        (_, "/" | "/index.html" | "/app.js" | "/style.css" | "/api/status" | "/api/restart") => {
-            Reply::text(405, "method not allowed")
-        }
+        (
+            _,
+            "/"
+            | "/index.html"
+            | "/app.js"
+            | "/style.css"
+            | "/airgap-theme/theme.css"
+            | "/airgap-theme/theme.js"
+            | "/api/status"
+            | "/api/restart",
+        ) => Reply::text(405, "method not allowed"),
         _ => Reply::text(404, "not found"),
     }
 }

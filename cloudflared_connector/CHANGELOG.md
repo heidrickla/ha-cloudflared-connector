@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3 - 2026-11-25
+
+- The panel wears the shared airgap theme (dark by default, light on the Theme button, animated background), version 1.0.0 vendored in the connector's web directory. Layout, data and controls are unchanged.
+
 ## 1.2.2 - 2026-10-30
 
 - The image cross-compiles the connector on the build machine's own platform for the target, so an aarch64 image built on an x86 machine no longer compiles under emulation. On a Raspberry Pi the build is native as before.

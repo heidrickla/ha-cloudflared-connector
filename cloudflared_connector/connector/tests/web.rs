@@ -46,6 +46,29 @@ fn the_page_and_its_assets_are_served_under_relative_paths() {
 }
 
 #[test]
+fn the_page_links_the_shared_theme_ahead_of_its_own_styles() {
+    let demo = Demo::default();
+    let page = respond(&Method::Get, "/", None, &demo);
+    let html = String::from_utf8(page.body).unwrap();
+    let theme = html.find("href=\"airgap-theme/theme.css\"").unwrap();
+    let own = html.find("href=\"style.css\"").unwrap();
+    assert!(theme < own);
+    assert!(html.contains("src=\"airgap-theme/theme.js\""));
+    for (path, kind) in [
+        ("/airgap-theme/theme.css", "text/css; charset=utf-8"),
+        ("/airgap-theme/theme.js", "text/javascript; charset=utf-8"),
+    ] {
+        let reply = respond(&Method::Get, path, None, &demo);
+        assert_eq!((reply.code, reply.content_type), (200, kind), "{path}");
+        assert!(
+            String::from_utf8(reply.body)
+                .unwrap()
+                .contains("airgap-theme 1.")
+        );
+    }
+}
+
+#[test]
 fn status_is_json_from_the_model() {
     let demo = Demo::default();
     let reply = respond(&Method::Get, "/api/status?t=1", None, &demo);
