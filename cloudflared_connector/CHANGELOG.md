@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.4 - 2026-12-03
+
+- The README screenshots are retaken from the panel's demo mode. The add-on itself is unchanged.
+
 ## 1.2.3 - 2026-11-25
 
 - The panel wears the shared airgap theme (dark by default, light on the Theme button, animated background), version 1.0.0 vendored in the connector's web directory. Layout, data and controls are unchanged.
