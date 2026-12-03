@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 - 2026-12-03
+
+- The theme button cycles dark, light and Home Assistant default (airgap-theme 1.3.0) and is labelled with the theme it switches to. The default mode takes HA's colors and body font, with no glow, grid or scan sweep, and is remembered like the others.
+
 ## 1.2.4 - 2026-12-03
 
 - The README screenshots are retaken from the panel's demo mode. The add-on itself is unchanged.

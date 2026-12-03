@@ -1,0 +1,20 @@
+# The gates a change lands under (`ship land`): the Rust job of .github/workflows/lint.yml, which
+# also runs yamllint, hadolint and the add-on linter after the push. Builds run at idle priority
+# with two jobs, since they share the workstation.
+
+[[gate]]
+name = "fmt"
+command = ["cargo", "fmt", "--manifest-path", "cloudflared_connector/connector/Cargo.toml", "--check"]
+
+[[gate]]
+name = "clippy"
+command = ["nice", "-n", "19", "cargo", "clippy", "--manifest-path", "cloudflared_connector/connector/Cargo.toml", "--locked", "--all-targets", "-j", "2", "--", "-D", "warnings"]
+
+[[gate]]
+name = "test"
+command = ["nice", "-n", "19", "cargo", "nextest", "run", "--manifest-path", "cloudflared_connector/connector/Cargo.toml", "--locked", "--build-jobs", "2"]
+
+[[gate]]
+name = "deny"
+command = ["cargo", "deny", "--manifest-path", "cloudflared_connector/connector/Cargo.toml", "check"]
+paths = ["cloudflared_connector/connector/Cargo.toml", "cloudflared_connector/connector/Cargo.lock", "cloudflared_connector/connector/deny.toml"]

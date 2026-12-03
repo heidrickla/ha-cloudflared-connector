@@ -7,6 +7,7 @@ h1 small { color: var(--dim); font: var(--fs-md) var(--mono); letter-spacing: .0
 .hero .faint { font-size: var(--fs-md); }
 #tiles { grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 100%), 1fr)); margin-bottom: var(--sp-4); }
 .tile .v { font: 600 var(--fs-xl) var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+[data-theme="default"] :is(h1 small, .hero-heading, .tile .v, .big b) { font-family: var(--sans); letter-spacing: normal; }
 .tiles .tile h3 { font-size: var(--fs-base); }
 .tw + p { margin: var(--sp-3) 0 0; }
 .small { font-size: var(--fs-md); }
