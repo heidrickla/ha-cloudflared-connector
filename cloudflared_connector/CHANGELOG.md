@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 - 2026-12-03
+
+- Vendor airgap-theme 1.3.1: light-mode cyan reaches 4.5:1 contrast; in the Home Assistant default mode card-header notes lose their letter-spacing and tiles their tinted background.
+
 ## 1.3.0 - 2026-12-03
 
 - The theme button cycles dark, light and Home Assistant default (airgap-theme 1.3.0) and is labelled with the theme it switches to. The default mode takes HA's colors and body font, with no glow, grid or scan sweep, and is remembered like the others.
