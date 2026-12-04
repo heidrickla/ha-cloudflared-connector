@@ -48,7 +48,7 @@ The screenshots show the panel's demo mode (`connector --demo`), fed with exampl
 |---|---|
 | Architectures | amd64, aarch64 |
 | Security rating | 8 (AppArmor profile, no host networking) |
-| cloudflared | 2026.10.4, SHA-256 verified at build |
+| cloudflared | 2026.12.0, SHA-256 verified at build |
 | Base image | `ghcr.io/home-assistant/base:3.24`, amd64 and arm64 |
 | Process | `connector` runs cloudflared as its child, starts it again when it exits with a wait that doubles from 1 s to 60 s, and stops it with the add-on. The token reaches cloudflared only through `TUNNEL_TOKEN`. cloudflared's output reaches the add-on log unchanged. |
 | Connector | Rust, built at install from `cloudflared_connector/connector/` in `rust:1.98.1-alpine3.24` |

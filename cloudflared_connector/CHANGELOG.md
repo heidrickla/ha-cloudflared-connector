@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 - 2026-12-04
+
+- Update cloudflared to 2026.12.0 with SHA-256 pins for amd64 and aarch64.
+
 ## 1.3.1 - 2026-12-03
 
 - Vendor airgap-theme 1.3.1: light-mode cyan reaches 4.5:1 contrast; in the Home Assistant default mode card-header notes lose their letter-spacing and tiles their tinted background.
