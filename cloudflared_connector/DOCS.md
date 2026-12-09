@@ -1,6 +1,6 @@
 # Cloudflared Connector
 
-Runs the connector for a Cloudflare Tunnel configured in the Zero Trust dashboard. Hostnames, origins and Access policies are set in Cloudflare; the add-on holds only the connector token.
+Runs the connector for a Cloudflare Tunnel configured in the Zero Trust dashboard. Hostnames, origins and Access policies are set in Cloudflare. The add-on stores the connector token and can read a public CA bundle for private HTTPS origins.
 
 ## Setup
 
@@ -47,6 +47,8 @@ The add-on uses Home Assistant's internal network, not host networking.
 | Home Assistant | `http://homeassistant:8123` |
 | Another add-on | `http://<slug with dashes>:<container port>` |
 | LAN service | `http://<address>:<port>` |
+
+For an HTTPS origin signed by a private CA, put the public PEM CA bundle in this add-on's configuration folder as `origin-ca.pem`. In the route's TLS settings in Zero Trust, set CA Pool to `/config/origin-ca.pem`, set Origin Server Name to a name on the origin's certificate, and leave Disable TLS Certificate Verification off. Use the CA certificate alone. For origins signed by a publicly trusted CA, leave CA Pool empty.
 
 ## Security
 

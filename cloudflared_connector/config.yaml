@@ -11,6 +11,9 @@ init: false
 ingress: true
 panel_icon: mdi:cloud-lock
 panel_title: Cloudflared
+map:
+  - type: app_config
+    read_only: true
 options:
   tunnel_token: ""
   loglevel: info

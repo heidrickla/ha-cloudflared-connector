@@ -26,6 +26,8 @@ profile cloudflared_connector flags=(attach_disconnected,mediate_deleted) {
 
   # add-on options and state
   /data/** rw,
+  /config/ r,
+  /config/origin-ca.pem r,
 
   # The connector, a static Rust binary in this profile: it starts and signals
   # cloudflared and serves the panel to the ingress proxy over inet stream.
