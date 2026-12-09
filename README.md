@@ -23,6 +23,7 @@ With no token set, the panel and the log say where in Zero Trust to find it. The
 |---|---|---|---|
 | Tunnel token (`tunnel_token`) | yes | | The tunnel's token, or the install command that contains it |
 | Log level (`loglevel`) | no | `info` | `debug`, `info`, `warn` or `error` |
+| Require post-quantum key exchange (`require_post_quantum`) | no | `false` | Require hybrid key exchange from the connector to Cloudflare |
 
 ## Panel
 

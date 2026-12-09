@@ -7,3 +7,8 @@ configuration:
   loglevel:
     name: Log level
     description: cloudflared log level. Use debug to diagnose a connection.
+  require_post_quantum:
+    name: Require post-quantum key exchange
+    description: >-
+      Require hybrid key exchange between the connector and Cloudflare.
+      Connections that only support classical key exchange will fail.

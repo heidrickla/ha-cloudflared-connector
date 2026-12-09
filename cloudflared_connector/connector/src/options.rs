@@ -10,6 +10,7 @@ pub const LOGLEVELS: [&str; 4] = ["debug", "info", "warn", "error"];
 pub struct Options {
     pub tunnel_token: Token,
     pub loglevel: String,
+    require_post_quantum: bool,
 }
 
 /// The connector token. It goes to cloudflared's environment and nowhere else, so it has no
@@ -52,6 +53,8 @@ struct Raw {
     tunnel_token: String,
     #[serde(default)]
     loglevel: Option<String>,
+    #[serde(default)]
+    require_post_quantum: bool,
 }
 
 impl Options {
@@ -64,7 +67,26 @@ impl Options {
         Ok(Self {
             tunnel_token: Token::new(raw.tunnel_token),
             loglevel,
+            require_post_quantum: raw.require_post_quantum,
         })
+    }
+
+    pub fn cloudflared_args(&self, metrics: &str) -> Vec<String> {
+        let mut args = [
+            "--no-autoupdate",
+            "--loglevel",
+            &self.loglevel,
+            "--metrics",
+            metrics,
+            "tunnel",
+            "run",
+        ]
+        .map(String::from)
+        .to_vec();
+        if self.require_post_quantum {
+            args.push("--post-quantum".into());
+        }
+        args
     }
 
     pub fn read(path: &Path) -> Result<Self, String> {
@@ -90,6 +112,29 @@ mod tests {
     #[test]
     fn an_unknown_loglevel_is_refused() {
         assert!(Options::parse(r#"{"tunnel_token": "x", "loglevel": "trace"}"#).is_err());
+    }
+
+    #[test]
+    fn post_quantum_requirement_is_applied_to_tunnel_run_only_when_enabled() {
+        let metrics = "127.0.0.1:20241";
+        let default_args = [
+            "--no-autoupdate",
+            "--loglevel",
+            "info",
+            "--metrics",
+            metrics,
+            "tunnel",
+            "run",
+        ];
+        for json in ["{}", r#"{"require_post_quantum":false}"#] {
+            let options = Options::parse(json).unwrap();
+            assert_eq!(options.cloudflared_args(metrics), default_args);
+        }
+        let options = Options::parse(r#"{"require_post_quantum":true}"#).unwrap();
+        assert_eq!(
+            options.cloudflared_args(metrics),
+            [default_args.as_slice(), &["--post-quantum"]].concat()
+        );
     }
 
     #[test]
