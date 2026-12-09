@@ -79,17 +79,7 @@ fn run() -> ExitCode {
     ));
     Supervisor {
         program: PathBuf::from(CLOUDFLARED),
-        args: [
-            "--no-autoupdate",
-            "--loglevel",
-            &options.loglevel,
-            "--metrics",
-            METRICS,
-            "tunnel",
-            "run",
-        ]
-        .map(String::from)
-        .to_vec(),
+        args: options.cloudflared_args(METRICS),
         token: options.tunnel_token,
         shared,
         tx,

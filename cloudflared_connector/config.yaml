@@ -17,6 +17,8 @@ map:
 options:
   tunnel_token: ""
   loglevel: info
+  require_post_quantum: false
 schema:
   tunnel_token: password
   loglevel: list(debug|info|warn|error)?
+  require_post_quantum: bool?

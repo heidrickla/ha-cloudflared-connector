@@ -37,6 +37,9 @@ Hostnames are edited in Zero Trust, not here.
 |---|---|---|---|
 | `tunnel_token` | yes | | Connector token from Zero Trust, or the install command that contains it |
 | `loglevel` | no | `info` | `debug`, `info`, `warn`, `error` |
+| `require_post_quantum` | no | `false` | Require hybrid key exchange from the connector to Cloudflare |
+
+Save and restart the add-on to apply the key exchange setting. Check that all four edge connections register and your published routes respond. If the tunnel cannot connect with the requirement enabled, turn it off and restart the add-on to restore Cloudflare's automatic fallback. The origin TLS settings control the separate connection from the connector to each origin.
 
 ## Origins
 
