@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.3 - 2026-12-11
+
+- Verify HTTPS origins signed by a private CA with an `origin-ca.pem` bundle in the app's configuration directory.
+- Add an option to require hybrid post-quantum key exchange between the connector and Cloudflare.
+- Update serde_json to 1.0.157.
+
 ## 1.3.2 - 2026-12-04
 
 - Update cloudflared to 2026.12.0 with SHA-256 pins for amd64 and aarch64.
