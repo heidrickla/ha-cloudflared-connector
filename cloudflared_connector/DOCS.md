@@ -4,7 +4,7 @@ Runs the connector for a Cloudflare Tunnel configured in the Zero Trust dashboar
 
 ## Setup
 
-1. Zero Trust > Networks > Tunnels. Create a tunnel with the Cloudflare (dashboard) configuration option. Copy the connector token, or the whole install command Cloudflare shows.
+1. In the Cloudflare dashboard, open Networking > Tunnels and [create a tunnel](https://developers.cloudflare.com/tunnel/get-started/#create-a-tunnel). Copy the token or the install command Cloudflare shows.
 2. Add a public hostname to the tunnel, origin per the table below.
 3. Add a Cloudflare Access application for that hostname. Without one the service is on the open internet.
 4. Paste it into Tunnel token on the Configuration tab, save, and start the add-on.
