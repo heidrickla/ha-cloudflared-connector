@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Name the Networking > Tunnels menu consistently in the no-token message and the option description.
+- Retake the README screenshots from the demo panel.
+- Mention private-CA origins in the README.
+
 ## 1.3.3 - 2026-12-11
 
 - Verify HTTPS origins signed by a private CA with an `origin-ca.pem` bundle in the app's configuration directory.

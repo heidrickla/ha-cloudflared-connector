@@ -29,7 +29,7 @@ With no token set, the panel and the log say where in Zero Trust to find it. The
 
 ## Example
 
-To serve a local site at `docs.example.com`, open your tunnel in Cloudflare and add a Published application route. Set the hostname to `docs.example.com` and Service URL to the local URL of your site, for example `http://192.0.2.10:8080`. Add the Access policy you want for the hostname. The Hostnames tab shows the hostname and origin after the connector loads the route. If a request fails, check the Log tab for the connector's message about the origin.
+To serve a local site at `docs.example.com`, open your tunnel in Cloudflare and add a Published application route. Set the hostname to `docs.example.com` and Service URL to the local URL of your site, for example `http://192.0.2.10:8080`. Add the Access policy you want for the hostname. The Hostnames tab shows the hostname and origin after the connector loads the route. If a request fails, check the Log tab for the connector's message about the origin. For an HTTPS origin signed by a private CA, put the CA bundle in the app's configuration folder as `origin-ca.pem`; [DOCS.md](cloudflared_connector/DOCS.md) has the route settings.
 
 ## Options
 
