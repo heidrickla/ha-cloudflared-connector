@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Update cloudflared to [2026.12.2](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.2) on amd64 and aarch64. The connector now requires TLS 1.3 for edge connections. With post-quantum mode enabled, cloudflared also runs its new startup checks.
+
 ## 1.4.0 - 2026-12-17
 
 - Name the Networking > Tunnels menu consistently in the no-token message and the option description.

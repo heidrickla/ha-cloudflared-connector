@@ -34,9 +34,9 @@ FROM ghcr.io/home-assistant/base:3.24
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 
 ARG BUILD_ARCH=amd64
-ARG CLOUDFLARED_VERSION=2026.12.0
-ARG CLOUDFLARED_SHA256_AMD64=55a73f40dfac9bee4a3bde83d8e8ff9364ba35816c4921adca949dc4fb9ba3ef
-ARG CLOUDFLARED_SHA256_AARCH64=113022beb797eb4bb1fa4a32f451aac7ea013dbfad1a55ee22b59c424bf2d373
+ARG CLOUDFLARED_VERSION=2026.12.2
+ARG CLOUDFLARED_SHA256_AMD64=758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2
+ARG CLOUDFLARED_SHA256_AARCH64=4dcab96c353485a9b7f3919c2762f2875560553469460c821a696b6f16e2d947
 
 # Official static binary, pinned and checksum-verified so a build cannot pick
 # up a different one than was tested.
