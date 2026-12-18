@@ -15,7 +15,7 @@ pub const EXPECTED_CONNECTIONS: u32 = 4;
 /// Time cloudflared gets to open its metrics listener before a failed reading is reported.
 pub const SETTLE_S: u64 = 15;
 /// What the panel and the add-on log say while the token option is empty.
-pub const NO_TOKEN: &str = "No tunnel token. In Cloudflare Zero Trust, Networks > Tunnels, copy the \
+pub const NO_TOKEN: &str = "No tunnel token. In Cloudflare Zero Trust, Networking > Tunnels, copy the \
     tunnel's token, or the whole install command it shows, into tunnel_token on the add-on's \
     Configuration tab, then restart the add-on.";
 
