@@ -37,7 +37,7 @@ To serve a local site at `docs.example.com`, open your tunnel in Cloudflare and 
 |---|---|---|---|
 | Tunnel token (`tunnel_token`) | yes | | The tunnel's token, or the install command that contains it |
 | Log level (`loglevel`) | no | `info` | `debug`, `info`, `warn` or `error` |
-| Require post-quantum key exchange (`require_post_quantum`) | no | `false` | Require hybrid key exchange from the connector to Cloudflare |
+| Require post-quantum key exchange (`require_post_quantum`) | no | `false` | Require hybrid key exchange and ML-DSA-44 certificate authentication (beta) at the Cloudflare edge |
 
 ## Panel
 

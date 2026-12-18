@@ -10,5 +10,5 @@ configuration:
   require_post_quantum:
     name: Require post-quantum key exchange
     description: >-
-      Require hybrid key exchange between the connector and Cloudflare.
-      Connections that only support classical key exchange will fail.
+      Require hybrid key exchange with Cloudflare and verify its tunnel certificates
+      using ML-DSA-44 signatures (beta). Connections fail if the requirements are unmet.

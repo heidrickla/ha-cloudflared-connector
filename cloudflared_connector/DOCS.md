@@ -37,9 +37,11 @@ Hostnames are edited in Zero Trust, not here.
 |---|---|---|---|
 | `tunnel_token` | yes | | Connector token from Zero Trust, or the install command that contains it |
 | `loglevel` | no | `info` | `debug`, `info`, `warn`, `error` |
-| `require_post_quantum` | no | `false` | Require hybrid key exchange from the connector to Cloudflare |
+| `require_post_quantum` | no | `false` | Require hybrid key exchange and ML-DSA-44 certificate authentication (beta) at the Cloudflare edge |
 
-Save and restart the add-on to apply the key exchange setting. Check that all four edge connections register and your published routes respond. If the tunnel cannot connect with the requirement enabled, turn it off and restart the add-on to restore Cloudflare's automatic fallback. The origin TLS settings control the separate connection from the connector to each origin.
+Starting with cloudflared 2026.12.2, [Cloudflare's post-quantum option](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/#post-quantum) also checks post-quantum signatures on the tunnel server's certificate. The setting is off by default.
+
+Save and restart the add-on to apply the setting. Check that all four edge connections register and your published routes respond. If the tunnel cannot connect with the requirement enabled, turn it off and restart the add-on to restore Cloudflare's automatic fallback. The origin TLS settings control the separate connection from the connector to each origin.
 
 ## Origins
 
@@ -64,9 +66,11 @@ For an HTTPS origin signed by a private CA, put the public PEM CA bundle in this
 
 ## Troubleshooting
 
-| Symptom | Cause |
+| Symptom | What to check |
 |---|---|
 | `Unauthorized`, invalid token | Token mistyped, or its tunnel was deleted |
 | Cloudflare error 1033 | No connector connected; check the add-on is running |
 | 502 | Origin unreachable from the add-on; see Origins |
 | No registered connections | Set `loglevel` to `debug` and re-read the Log tab |
+| `Application error 0x0 (remote)` on one connection | Look for `Registered tunnel connection` with the same `connIndex`. If Overview returns to four connections and your sites respond, the connector has already recovered. Check persistent drops or rising request errors. |
+| `Your version … is outdated` | Compare the cloudflared version in Overview with the version in the app changelog. The app bundles cloudflared. Install an app update that includes the newer binary. Restarting the same build keeps the old binary. |
