@@ -93,6 +93,10 @@ jobs:
         timeout-minutes: 15
         run: cargo clippy --locked --all-targets -- -D warnings
 
+      - name: Check cloudflared against the latest stable release
+        timeout-minutes: 10
+        run: cargo nextest run --locked --test cloudflared_release --run-ignored only --no-tests fail --success-output immediate
+
       - name: test
         timeout-minutes: 15
         run: cargo nextest run --locked --no-fail-fast
@@ -147,7 +151,11 @@ jobs:
         timeout-minutes: 5
         run: |
           docker image inspect --format '{{.Architecture}}' "$TAG" | grep -qxF "$(basename ${{ matrix.platform }})"
-          docker run --rm --platform ${{ matrix.platform }} --entrypoint /usr/local/bin/cloudflared "$TAG" --version
+          version=$(docker run --rm --platform ${{ matrix.platform }} --entrypoint /usr/local/bin/cloudflared "$TAG" --version)
+          echo "$version"
+          expected=$(sed -n 's/^ARG CLOUDFLARED_VERSION=//p' cloudflared_connector/Dockerfile)
+          test -n "$expected"
+          test "$(echo "$version" | awk '{print $3}')" = "$expected"
           docker run --rm --platform ${{ matrix.platform }} --entrypoint /usr/local/bin/connector "$TAG" --version
           mkdir -p "$RUNNER_TEMP/data"
           echo '{"tunnel_token": "", "loglevel": "info"}' > "$RUNNER_TEMP/data/options.json"
