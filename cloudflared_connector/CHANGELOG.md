@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 - 2026-12-17
 
 - Name the Networking > Tunnels menu consistently in the no-token message and the option description.
 - Retake the README screenshots from the demo panel.
