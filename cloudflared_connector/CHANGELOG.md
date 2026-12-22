@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Show the trusted proxy settings Home Assistant needs on the Hostnames tab when a hostname points at Home Assistant.
 - Update cloudflared to [2026.12.2](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.2) on amd64 and aarch64. The connector now requires TLS 1.3 for edge connections. With post-quantum mode enabled, cloudflared also runs its new startup checks.
 
 ## 1.4.0 - 2026-12-17

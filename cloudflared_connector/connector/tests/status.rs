@@ -115,10 +115,71 @@ fn a_connected_tunnel_reports_four_connections_traffic_and_hostnames() {
         }
     );
     assert_eq!(s.routes.hostnames[4].service, "ssh://homeassistant:22");
+    let trust = s.routes.home_assistant.as_ref().unwrap();
+    assert_eq!(trust.hostnames, ["ha.example.com"]);
+    assert_eq!(trust.network, "172.30.33.0/24");
+    assert_eq!(
+        trust.yaml,
+        "http:\n  use_x_forwarded_for: true\n  trusted_proxies:\n    - 172.30.33.0/24\n"
+    );
     assert_eq!(s.log.len(), demo::LOG.lines().count());
     assert_eq!(
         s.process.uptime_s,
         Some(demo::NOW - demo::CLOUDFLARED_SINCE)
+    );
+}
+
+/// The hostnames said to need Home Assistant's proxy settings, for one rule and a catch-all.
+fn needs_trust(service: &str, fallback: &str) -> Vec<String> {
+    let config = serde_json::json!({"version": 1, "config": {"ingress": [
+        {"hostname": "a.example.com", "service": service},
+        {"hostname": "", "service": fallback},
+    ]}});
+    let readings = Readings {
+        config: Ok(config.to_string()),
+        ..recorded()
+    };
+    build(2_000, &running(1_000), &LogBook::default(), Some(&readings))
+        .routes
+        .home_assistant
+        .map(|t| t.hostnames)
+        .unwrap_or_default()
+}
+
+#[test]
+fn only_a_rule_that_points_at_home_assistant_asks_for_its_proxy_settings() {
+    for service in [
+        "http://homeassistant:8123",
+        "http://homeassistant",
+        "http://homeassistant:80/",
+        "https://home-assistant.local.hass.io:443",
+        "https://192.0.2.10:8123",
+        "http://[2001:db8::1]:8123",
+    ] {
+        assert_eq!(
+            needs_trust(service, "http_status:404"),
+            ["a.example.com"],
+            "{service}"
+        );
+    }
+    for service in [
+        "http://homeassistant:1880",
+        "ssh://homeassistant:22",
+        "tcp://homeassistant:8123",
+        "http://a0d7b954-grafana:3000",
+        "http://192.0.2.10",
+        "http://nas:81230",
+        "hello_world",
+        "",
+    ] {
+        assert!(
+            needs_trust(service, "http_status:404").is_empty(),
+            "{service}"
+        );
+    }
+    assert_eq!(
+        needs_trust("http://nas:5000", "http://homeassistant:8123"),
+        ["anything else"]
     );
 }
 

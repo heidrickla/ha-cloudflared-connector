@@ -19,6 +19,10 @@ pub const NO_TOKEN: &str = "No tunnel token. In Cloudflare Zero Trust, Networkin
     tunnel's token, or the whole install command it shows, into tunnel_token on the add-on's \
     Configuration tab, then restart the add-on.";
 
+/// The network the Supervisor gives add-ons (its `DOCKER_IPV4_NETWORK_RANGE`), so the address Home
+/// Assistant sees the tunnel's requests come from.
+pub const ADDON_NETWORK: &str = "172.30.33.0/24";
+
 /// What the supervisor knows about cloudflared, independent of what cloudflared reports.
 #[derive(Debug, Clone, Default)]
 pub struct Supervision {
@@ -155,6 +159,17 @@ pub struct Routes {
     pub hostnames: Vec<Route>,
     /// The service of the final catch-all rule.
     pub fallback: Option<String>,
+    /// Set when a rule points at Home Assistant, which refuses proxied requests by default.
+    pub home_assistant: Option<TrustedProxy>,
+}
+
+/// The Home Assistant settings that let the tunnel's requests in.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct TrustedProxy {
+    pub hostnames: Vec<String>,
+    pub network: &'static str,
+    /// The same settings for `configuration.yaml`, which Home Assistant reads before 2026.8.
+    pub yaml: String,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -383,9 +398,51 @@ fn routes(config: &Value) -> Routes {
             });
         }
     }
+    let home_assistant = trusted_proxy(&hostnames, fallback.as_deref());
     Routes {
         received,
         hostnames,
         fallback,
+        home_assistant,
     }
+}
+
+fn trusted_proxy(routes: &[Route], fallback: Option<&str>) -> Option<TrustedProxy> {
+    let mut hostnames: Vec<String> = Vec::new();
+    let catch_all = fallback.map(|service| ("anything else", service));
+    for (hostname, service) in routes
+        .iter()
+        .map(|r| (r.hostname.as_str(), r.service.as_str()))
+        .chain(catch_all)
+    {
+        if is_home_assistant(service) && !hostnames.iter().any(|h| h == hostname) {
+            hostnames.push(hostname.into());
+        }
+    }
+    (!hostnames.is_empty()).then(|| TrustedProxy {
+        hostnames,
+        network: ADDON_NETWORK,
+        yaml: format!(
+            "http:\n  use_x_forwarded_for: true\n  trusted_proxies:\n    - {ADDON_NETWORK}\n"
+        ),
+    })
+}
+
+/// Port 8123 on any host, or the name the Supervisor gives Home Assistant on a standard web port:
+/// Home Assistant OS listens on 80 since 2026.8. Another port there is some other service.
+fn is_home_assistant(service: &str) -> bool {
+    let Some((scheme, rest)) = service.split_once("://") else {
+        return false;
+    };
+    if !["http", "https"].contains(&scheme) {
+        return false;
+    }
+    let authority = rest.split('/').next().unwrap_or_default();
+    let (host, port) = match authority.rsplit_once(':') {
+        Some((host, port)) => (host, port.parse().ok()),
+        None => (authority, None),
+    };
+    let named =
+        ["homeassistant", "home-assistant"].contains(&host.trim_end_matches(".local.hass.io"));
+    port == Some(8123) || named && matches!(port, None | Some(80 | 443))
 }

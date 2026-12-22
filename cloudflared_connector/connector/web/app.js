@@ -19,7 +19,7 @@ const LOG_FILTERS = [
 ];
 const LEVEL_TAGS = { debug: 'DBG', info: 'INF', warn: 'WRN', error: 'ERR', fatal: 'FTL', other: '' };
 
-const view = { tab: 'overview', logFilter: 'all', confirmUntil: 0, last: null, failed: false };
+const view = { tab: 'overview', logFilter: 'all', confirmUntil: 0, last: null, failed: false, hostnames: null };
 
 // --- small helpers --------------------------------------------------------------------------------
 
@@ -181,6 +181,20 @@ function hostnamesCard(s) {
     el('p', { class: 'small dim' }, 'Set in the Zero Trust dashboard and read from the configuration cloudflared is running. Rules match top to bottom.')]);
 }
 
+function homeAssistantCard(s) {
+  const t = s.routes.home_assistant;
+  if (!t) return null;
+  const strong = (text) => el('b', {}, text);
+  return card('Let Home Assistant accept the tunnel', note(t.hostnames.join(', ')), [
+    el('p', {}, 'Home Assistant answers 400: Bad Request to requests from a proxy it does not trust. If you have not done this yet, tell it to trust the add-on network:'),
+    el('ol', {},
+      el('li', {}, 'In Home Assistant, open ', strong('Settings > System > Network'), ' and find ', strong('HTTP server'), '.'),
+      el('li', {}, 'Turn on ', strong('Trust X-Forwarded-For'), ' and add ', el('code', {}, t.network), ' to ', strong('Trusted proxies'), '.'),
+      el('li', {}, 'Save. Home Assistant restarts; confirm the new settings within 5 minutes, or it goes back to the old ones.')),
+    el('p', {}, 'Before Home Assistant 2026.8, add this to ', el('code', {}, 'configuration.yaml'), ' and restart Home Assistant. If the file already has an ', el('code', {}, 'http:'), ' section, add the lines to that one.'),
+    el('pre', { class: 'snippet' }, t.yaml)]);
+}
+
 function logCard(s) {
   const filter = LOG_FILTERS.find(([k]) => k === view.logFilter) || LOG_FILTERS[0];
   const lines = s.log.filter(filter[2]);
@@ -216,7 +230,13 @@ function render() {
   const atBottom = !box || box.scrollTop + box.clientHeight >= box.scrollHeight - 8;
   document.getElementById('tab-overview').replaceChildren(
     connectionsCard(s), trafficCard(s), connectorCard(s));
-  document.getElementById('tab-hostnames').replaceChildren(hostnamesCard(s));
+  // Drawn again only when it changes, so a refresh does not drop text being selected to copy.
+  const hostnames = JSON.stringify([s.routes, s.process.running, s.cloudflared.config_version]);
+  if (hostnames !== view.hostnames) {
+    view.hostnames = hostnames;
+    document.getElementById('tab-hostnames').replaceChildren(
+      ...[hostnamesCard(s), homeAssistantCard(s)].filter(Boolean));
+  }
   document.getElementById('tab-log').replaceChildren(logCard(s));
   const newBox = document.getElementById('logbox');
   if (newBox && atBottom) newBox.scrollTop = newBox.scrollHeight;

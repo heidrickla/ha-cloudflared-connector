@@ -18,6 +18,7 @@ Hostnames, origins and Access policies live in Cloudflare. The add-on holds the 
 2. In the Cloudflare dashboard, open Networking > Tunnels and [create a tunnel](https://developers.cloudflare.com/tunnel/get-started/#create-a-tunnel). Copy the token or the install command Cloudflare shows.
 3. On the add-on's Configuration tab, paste it into Tunnel token, save, and start the add-on.
 4. Add a published application route to the tunnel and configure a Cloudflare Access application for its hostname.
+5. If the route points at Home Assistant itself, open the panel's Hostnames tab and make the settings it shows. Home Assistant refuses requests from the tunnel until then.
 
 With no token set, the panel and the log say where in Zero Trust to find it. The tunnel is up when the Cloudflared panel shows four edge connections. Origins and troubleshooting: [DOCS.md](cloudflared_connector/DOCS.md).
 
@@ -46,7 +47,7 @@ The add-on adds a Cloudflared page to the Home Assistant sidebar. It refreshes e
 | Tab | Shows |
 |---|---|
 | Overview | State, edge connections with location, protocol, round trip and bytes, requests and responses by status code, cloudflared version, connector ID, configuration version, restarts, a restart button |
-| Hostnames | The public hostnames, paths and services the Zero Trust dashboard configured, as cloudflared is running them |
+| Hostnames | The public hostnames, paths and services the Zero Trust dashboard configured, as cloudflared is running them, and the settings Home Assistant needs when one points at it |
 | Log | The last 300 lines cloudflared printed, filtered by level |
 
 ![Hostnames](docs/screenshots/hostnames.png)

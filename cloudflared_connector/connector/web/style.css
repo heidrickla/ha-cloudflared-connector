@@ -31,6 +31,8 @@ h1 small { color: var(--dim); font: var(--fs-md) var(--mono); letter-spacing: .0
 .log .text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .lvl-debug { color: var(--faint); } .lvl-info { color: var(--cyan); } .lvl-warn { color: var(--warn); }
 .lvl-error, .lvl-fatal { color: var(--bad); } .lvl-other { color: var(--dim); }
+.snippet { margin: var(--sp-2) 0 0; overflow: auto; background: var(--sunken); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); font: var(--fs-sm)/1.5 var(--mono); }
 .foot { margin-top: var(--sp-4); font-size: var(--fs-md); }
 @media (max-width: 30rem) {
   .log div { grid-template-columns: 1fr; gap: 0; }
