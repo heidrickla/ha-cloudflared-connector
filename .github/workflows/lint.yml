@@ -40,19 +40,22 @@ jobs:
 
   rust:
     name: Rust
-    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-26.04' || 'ubuntu-latest' }}
+    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-26.04' || 'rust-1.98' }}
     defaults:
       run:
         working-directory: cloudflared_connector/connector
     env:
       CARGO_TERM_COLOR: never
       CARGO_INCREMENTAL: 0
+      # Line numbers are all a test's backtrace needs; full debug information is most of the target folder.
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       # rustup-init pinned by version and checked against its published digest; the toolchain is
       # the one the Dockerfile's Rust image carries.
       - name: toolchain (pinned)
+        if: github.server_url == 'https://github.com'
         timeout-minutes: 10
         run: |
           r=1.29.1
@@ -65,9 +68,10 @@ jobs:
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
       - name: toolchain matches the Dockerfile
-        run: grep -qE '^FROM --platform=\$BUILDPLATFORM rust:1\.98\.1-alpine' ../Dockerfile
+        run: grep -qE '^FROM --platform=\$BUILDPLATFORM rust:1\.98\.1-slim' ../Dockerfile
 
       - name: cargo-deny (pinned)
+        if: github.server_url == 'https://github.com'
         timeout-minutes: 5
         run: |
           v=0.20.2
@@ -77,6 +81,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/$d.tar.gz" --strip-components=1 -C "$HOME/.cargo/bin" "$d/cargo-deny"
 
       - name: cargo-nextest (pinned)
+        if: github.server_url == 'https://github.com'
         timeout-minutes: 5
         run: |
           n=cargo-nextest-0.9.146-x86_64-unknown-linux-musl.tar.gz
@@ -85,6 +90,27 @@ jobs:
           mkdir -p "$RUNNER_TEMP/nextest" && tar -xzf "$RUNNER_TEMP/$n" -C "$RUNNER_TEMP/nextest"
           install -m 755 "$(find "$RUNNER_TEMP/nextest" -type f -name cargo-nextest)" "$HOME/.cargo/bin/"
           cargo nextest --version
+
+      # The forge's runner image (heidrickla/forge-runner-image) carries the pinned toolchain and tools; a stale
+      # image fails here instead of running the gates.
+      - name: toolchain (runner image)
+        if: github.server_url != 'https://github.com'
+        timeout-minutes: 5
+        run: |
+          rustc --version | grep -F ' 1.98.1 '
+          cargo deny --version | grep -F ' 0.20.2'
+          cargo nextest --version | grep -F ' 0.9.146'
+
+      # The built dependencies, for as long as the lock file stands. Relative and home paths only: the forge's
+      # workspace path changes every run and is hashed into the cache version.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 10
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            cloudflared_connector/connector/target
+          key: ${{ runner.os }}-cargo-1.98.1-${{ hashFiles('cloudflared_connector/connector/Cargo.lock') }}
 
       - name: format
         run: cargo fmt --check
@@ -126,8 +152,13 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
+      # The forge's x86 runner emulates only for the aarch64 image; GitHub builds each on its own kind of runner.
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+        if: github.server_url != 'https://github.com' && matrix.arch == 'aarch64'
+      # GitHub's runners start empty, so the layers come from its cache, which this builder can read. The forge's
+      # daemon keeps them itself, where a builder made for the run would start empty.
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        if: github.server_url == 'https://github.com'
 
       # Builds the add-on image for one architecture with the arguments the Supervisor passes, built
       # by BuildKit as the Supervisor builds it. The Dockerfile verifies cloudflared against a
@@ -141,6 +172,9 @@ jobs:
           build-args: |
             BUILD_ARCH=${{ matrix.arch }}
             BUILD_VERSION=ci
+          cache-from: ${{ github.server_url == 'https://github.com' && format('type=gha,scope={0}', matrix.arch) || '' }}
+          cache-to: ${{ github.server_url == 'https://github.com' && format('type=gha,mode=max,scope={0}', matrix.arch) || '' }}
+          pull: true
           load: true
           tags: ${{ env.TAG }}
           push: false

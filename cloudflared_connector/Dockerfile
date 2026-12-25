@@ -1,29 +1,29 @@
-# The connector is cross-compiled on the build machine's own platform: the Supervisor builds with
-# BuildKit (docker buildx build --platform), which sets BUILDPLATFORM and TARGETPLATFORM, and Docker's
-# xx helpers give cargo the target's linker and musl sysroot. On a Raspberry Pi both are aarch64 and
-# the build is native. Tags and index digests pinned.
-FROM --platform=$BUILDPLATFORM tonistiigi/xx:1.10.0@sha256:40fe21f44bb8cddf1eb1226db190d0a984118f62ee02a91b77d99448d28264a6 AS xx
+# The binary is cross-compiled on the build machine's own platform: the Supervisor builds with BuildKit
+# (docker buildx build --platform), which sets BUILDPLATFORM and TARGETARCH. Rust's musl targets bring their own C
+# runtime and linker, so nothing else is installed. On a Raspberry Pi both platforms are aarch64. The glibc-hosted toolchain compiles in
+# half the time of Alpine's. Tags and index digests pinned.
+FROM --platform=$BUILDPLATFORM rust:1.98.1-slim-trixie@sha256:4cd829461bd5c4d511c32e269da9cb8929223b666519d8004e35fc8d1d771ab7 AS connector
 
-FROM --platform=$BUILDPLATFORM rust:1.98.1-alpine3.24@sha256:7cc1c22d77d9432f7fe012a70e6d3e555af54c2a6832700ed7d553f1769ae89f AS connector
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-SHELL ["/bin/ash", "-o", "pipefail", "-c"]
-
-# xx installs as a whole filesystem, the way its README gives it; it is a build stage only.
-# hadolint ignore=DL3067
-COPY --from=xx / /
-# hadolint ignore=DL3018
-RUN apk add --no-cache clang lld
-ARG TARGETPLATFORM
-# hadolint ignore=DL3018
-RUN xx-apk add --no-cache gcc musl-dev
+ARG TARGETARCH
+RUN cpu="$([ "$TARGETARCH" = arm64 ] && echo aarch64 || echo x86_64)" && rustup target add "$cpu-unknown-linux-musl" \
+ && printf '%s\n' '[build]' "target = '$cpu-unknown-linux-musl'" 'target-dir = "/target"' \
+      "[target.$cpu-unknown-linux-musl]" 'linker = "rust-lld"' 'rustflags = ["-Clink-self-contained=yes"]' \
+      > "$CARGO_HOME/config.toml"
 WORKDIR /src
+# The dependencies are a layer of their own, built behind an empty crate, so a source change compiles only the crate.
 COPY connector/Cargo.toml connector/Cargo.lock ./
+RUN mkdir src && touch src/lib.rs && echo 'fn main() {}' > src/main.rs \
+ && cargo build --release --locked && rm -r src
 COPY connector/src ./src
 COPY connector/web ./web
 COPY connector/fixtures ./fixtures
-RUN xx-cargo build --release --locked --target-dir /target \
- && bin="/target/$(xx-cargo --print-target-triple)/release/connector" \
- && xx-verify --static "$bin" \
+# The sources can be older than the empty crate; touched, they are compiled in its place.
+RUN touch src/lib.rs src/main.rs \
+ && cargo build --release --locked \
+ && bin="$(echo /target/*-musl/release/connector)" \
+ && if readelf -l "$bin" | grep INTERP; then echo "$bin is not static" >&2; exit 1; fi \
  && install -m 755 "$bin" /connector
 
 # Home Assistant's base image is published for amd64 and arm64 under one tag; the build's
